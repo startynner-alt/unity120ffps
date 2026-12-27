@@ -17,12 +17,14 @@ jobs:
         with:
           version: 0.13.0
 
+      - name: Download iOS SDK
+        run: |
+          git clone --depth 1 https://github.com sdks
+
       - name: Compile Unity120FPS.dylib
         run: |
-          printf 'int strcmp(const char*a,const char*b){return 0;} unsigned long strnlen(const char*s,unsigned long m){return 0;} void _dyld_register_func_for_add_image(void*f){}\n' > stub.c
-          zig build-lib -dynamic -target aarch64-ios --name System stub.c
-          zig build-lib -dynamic -target aarch64-ios -O ReleaseFast -L. -lSystem --name Unity120FPS Tweak.c
-          mv libUnity120FPS.dylib Unity120FPS.dylib
+          SDK_DIR=$(find sdks -maxdepth 1 -name "iPhoneOS*.sdk" | head -n 1)
+          zig cc -target aarch64-ios -isysroot "$SDK_DIR" -L"$SDK_DIR/usr/lib" -dynamiclib -install_name @rpath/Unity120FPS.dylib Tweak.c -o Unity120FPS.dylib
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
