@@ -12,13 +12,16 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Download iOS SDK
+        uses: actions/checkout@v4
+        with:
+          repository: theos/sdks
+          path: sdks
+
       - name: Setup Zig
         uses: goto-bus-stop/setup-zig@v2
         with:
           version: 0.13.0
-
-      - name: Download iOS SDK
-        run: git clone --depth 1 https://github.com sdks
 
       - name: Compile Unity120FPS.dylib
         run: |
