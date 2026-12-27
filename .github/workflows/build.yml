@@ -23,14 +23,10 @@ jobs:
         with:
           version: 0.13.0
 
-      - name: Install rcodesign
-        run: cargo install apple-codesign
-
-      - name: Compile and Sign Unity120FPS.dylib
+      - name: Compile Unity120FPS.dylib
         run: |
           SDK_DIR=$(find sdks -maxdepth 1 -type d -name "iPhoneOS*.sdk" | head -n 1)
-          zig cc -target aarch64-ios -isysroot "$SDK_DIR" -L"$SDK_DIR/usr/lib" -dynamiclib -install_name @rpath/Unity120FPS.dylib Tweak.c -o Unity120FPS.dylib
-          rcodesign sign Unity120FPS.dylib
+          zig cc -target aarch64-ios -isysroot "$SDK_DIR" -L"$SDK_DIR/usr/lib" -dynamiclib -Wl,-headerpad,0x1000 -install_name @rpath/Unity120FPS.dylib Tweak.c -o Unity120FPS.dylib
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
