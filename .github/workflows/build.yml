@@ -25,7 +25,7 @@ jobs:
         run: |
           SDK_DIR=$(find sdks -maxdepth 1 -type d -name "iPhoneOS*.sdk" | head -n 1)
           clang -target arm64-apple-ios15.0 -isysroot "$SDK_DIR" -c Tweak.c -o Tweak.o
-          ld64.lld -arch arm64 -platform_version ios 15.0 15.0 -dylib -syslibroot "$SDK_DIR" -lSystem -headerpad 0x1000 -install_name @rpath/Unity120FPS.dylib Tweak.o -o Unity120FPS.dylib
+          ld64.lld -arch arm64 -platform_version ios 15.0 15.0 -dylib -syslibroot "$SDK_DIR" -lSystem -lobjc -headerpad 0x1000 -install_name @rpath/Unity120FPS.dylib Tweak.o -o Unity120FPS.dylib
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
