@@ -7,20 +7,28 @@ on:
 
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Download iOS SDK
+        uses: actions/checkout@v4
+        with:
+          repository: theos/sdks
+          path: sdks
+
+      - name: Install Clang and LLD
+        run: sudo apt-get update && sudo apt-get install -y clang lld llvm
+
       - name: Compile Unity120FPS.dylib
         run: |
-          SDK_PATH=$(xcrun --sdk iphoneos --show-sdk-path)
-          clang -arch arm64 -isysroot "$SDK_PATH" -miphoneos-version-min=15.0 -dynamiclib -install_name @rpath/Unity120FPS.dylib Tweak.c -o Unity120FPS.dylib
-          codesign -f -s - Unity120FPS.dylib
+          SDK_DIR=$(find sdks -maxdepth 1 -type d -name "iPhoneOS*.sdk" | head -n 1)
+          clang -target arm64-apple-ios15.0 -isysroot "$SDK_DIR" -c Tweak.c -o Tweak.o
+          ld64.lld -arch arm64 -platform_version ios 15.0 15.0 -dylib -syslibroot "$SDK_DIR" -lSystem -headerpad 0x1000 -install_name @rpath/Unity120FPS.dylib Tweak.o -o Unity120FPS.dylib
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
           name: Unity120FPS
           path: Unity120FPS.dylib
-
